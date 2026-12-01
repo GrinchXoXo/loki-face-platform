@@ -1,0 +1,5 @@
+# Production: the Face control plane shares the Voice platform's edge and VM.
+# This block is added inside the existing site; Voice routes are untouched.
+handle /v1/face/* {
+	reverse_proxy 127.0.0.1:8090
+}

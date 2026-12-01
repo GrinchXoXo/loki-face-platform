@@ -1,0 +1,45 @@
+# Release: deploy the GPU app to Modal and the site to Cloudflare. Gated by the "production"
+# environment (required reviewers). Secrets: MODAL_TOKEN_ID, MODAL_TOKEN_SECRET, CLOUDFLARE_API_TOKEN.
+name: Deploy
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gpu:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install modal ./libs/face_common ./services/engine
+      - name: modal deploy
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          PYTHONPATH: services/engine
+        run: modal deploy deploy/modal/live_app.py
+      - name: Health gate (wakes one container, then it scales back to zero)
+        env:
+          HEALTH_URL: ${{ vars.FACE_ENGINE_HEALTH_URL }}
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS "$HEALTH_URL" && exit 0
+            sleep 10
+          done
+          echo "engine never became healthy" >&2; exit 1
+
+  site:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: web

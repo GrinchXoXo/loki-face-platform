@@ -1,0 +1,12 @@
+:8090 {
+	# Engine-to-control usage reports are signed; on the real edge they arrive from the GPU provider's egress.
+	handle /metrics {
+		respond 404
+	}
+	handle /face/* {
+		reverse_proxy engine:8000
+	}
+	handle {
+		reverse_proxy control:8000
+	}
+}

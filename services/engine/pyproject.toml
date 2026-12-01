@@ -1,0 +1,16 @@
+[project]
+name = "loki-face-engine"
+version = "0.1.0"
+description = "Engine plane: per-session WebSocket, latest-frame-wins pipeline, leak guard, signed usage reports."
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "pillow>=10", "httpx>=0.27", "face-common"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["engine"]
