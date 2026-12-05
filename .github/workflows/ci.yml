@@ -99,7 +99,7 @@ jobs:
             terraform -chdir="$d" validate
             echo "::endgroup::"
           done
-      - uses: terraform-linters/setup-tflint@v4
+      - uses: terraform-linters/setup-tflint@v6
       - run: tflint --recursive --chdir infra/terraform
       - name: Policy scan (Checkov)
         uses: bridgecrewio/checkov-action@v12
